@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Object Detection AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial;
+      background: linear-gradient(180deg, #87ceeb, #eaf7ff);
+      color: #0b1b2b;
+      overflow-x: hidden;
+    }
+
+    .container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #0a3d62;
+      font-size: 22px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .card {
+      background: white;
+      width: 95%;
+      max-width: 500px;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .desc {
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    button {
+      background: #1e88e5;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #1565c0;
+    }
+
+    img {
+      margin-top: 20px;
+      max-width: 100%;
+      border-radius: 10px;
+      display: none;
+      border: 2px solid #1e88e5;
+    }
+
+    .error {
+      color: red;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>🚗 Object Detection AI</h1>
+
+  <div class="card">
+
+    <h3>YOLO Vehicle Detection Model</h3>
+
+    <p class="desc">
+      This AI detects cars, buses, trucks, and motorbikes.
+    </p>
+
+    <input type="file" id="fileInput">
+
+    <button onclick="predictImage()">Analyze Image</button>
+
+    <p class="error" id="errorMsg"></p>
+
+    <h3>Result</h3>
+    <img id="resultImg">
+
+  </div>
+</div>
+
+<script>
+function predictImage() {
+
+    let fileInput = document.getElementById("fileInput");
+    let file = fileInput.files[0];
+
+    let errorMsg = document.getElementById("errorMsg");
+    errorMsg.innerText = "";
+
+    if (!file) {
+        errorMsg.innerText = "Please select an image!";
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("file", file);
+
+    fetch("/predict", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error("Server error");
+        }
+        return res.blob();
+    })
+    .then(data => {
+        let img = document.getElementById("resultImg");
+        img.src = URL.createObjectURL(data);
+        img.style.display = "block";
+    })
+    .catch(err => {
+        errorMsg.innerText = "Backend not connected or not running!";
+        console.log(err);
+    });
+}
+</script>
+
+</body>
+</html>
